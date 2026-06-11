@@ -2,8 +2,10 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, X, Globe, PhoneCall, Terminal, Compass, Tag, HelpCircle, Mail, TrendingUp } from "lucide-react";
 import { agencyDetails } from "../data";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function Navbar() {
+  const { language, toggleLanguage, t } = useLanguage();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -33,11 +35,11 @@ export default function Navbar() {
   }, [isMenuOpen]);
 
   const navLinks = [
-    { name: "Services", href: "#services", icon: Compass },
-    { name: "Trading Bot", href: "#trading-bot", icon: TrendingUp },
-    { name: "Pricing", href: "#pricing", icon: Tag },
-    { name: "FAQs", href: "#faqs", icon: HelpCircle },
-    { name: "Contact", href: "#contact", icon: Mail },
+    { name: t("nav.services"), id: "services", href: "#services", icon: Compass },
+    { name: t("nav.tradingBot"), id: "trading-bot", href: "#trading-bot", icon: TrendingUp },
+    { name: t("nav.pricing"), id: "pricing", href: "#pricing", icon: Tag },
+    { name: t("nav.faqs"), id: "faqs", href: "#faqs", icon: HelpCircle },
+    { name: t("nav.contact"), id: "contact", href: "#contact", icon: Mail },
   ];
 
   const handleWhatsAppRedirect = () => {
@@ -49,9 +51,9 @@ export default function Navbar() {
   return (
     <header
       id="main-navbar"
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ease-out ${
         scrolled
-          ? "bg-[#040407]/90 backdrop-blur-md border-b border-white/5 py-4"
+          ? "bg-[#05060b]/70 backdrop-blur-2xl border-b border-white/5 py-4 shadow-[0_4px_30px_rgba(0,0,0,0.2)]"
           : "bg-transparent py-6"
       }`}
     >
@@ -71,7 +73,7 @@ export default function Navbar() {
               {agencyDetails.name}
             </span>
             <span className="text-[9px] font-mono tracking-widest uppercase text-gray-500">
-              AI SYSTEMS
+              {t("nav.title")}
             </span>
           </div>
         </a>
@@ -80,7 +82,7 @@ export default function Navbar() {
         <nav className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
             <a
-              key={link.name}
+              key={link.id}
               href={link.href}
               className="text-xs font-sans font-medium tracking-wider uppercase text-gray-400 hover:text-neon-cyan transition-all duration-300"
             >
@@ -91,6 +93,16 @@ export default function Navbar() {
 
         {/* Desktop Call to Action Buttons */}
         <div className="hidden md:flex items-center gap-4">
+          {/* Language Switcher Toggle */}
+          <button
+            onClick={toggleLanguage}
+            className="px-3 py-2 rounded-lg text-xs font-mono tracking-wider border border-white/10 text-gray-300 hover:text-white hover:border-neon-cyan/50 transition-all duration-350 flex items-center gap-1.5 cursor-pointer bg-white/[0.02] active:scale-95"
+            title={language === "en" ? "اردو زبان میں تبدیل کریں" : "Switch to English"}
+          >
+            <Globe className="w-3.5 h-3.5 text-neon-cyan animate-pulse" />
+            <span>{language === "en" ? "اردو" : "EN"}</span>
+          </button>
+
           <a
             href="https://dark-trading-bot-41574942116.asia-southeast1.run.app/"
             target="_blank"
@@ -98,7 +110,7 @@ export default function Navbar() {
             className="px-4 py-2.5 rounded-lg text-xs font-mono tracking-wider uppercase border border-neon-purple/20 text-neon-purple hover:bg-neon-purple/5 transition-all duration-350 flex items-center gap-1.5 cursor-pointer"
           >
             <TrendingUp className="w-3.5 h-3.5 text-neon-purple" />
-            <span>Trading Bot</span>
+            <span>{t("nav.tradingBot")}</span>
           </a>
           <button
             onClick={handleWhatsAppRedirect}
@@ -106,7 +118,7 @@ export default function Navbar() {
             className="px-5 py-2.5 rounded-lg text-xs font-mono tracking-wider uppercase text-black bg-neon-cyan hover:bg-white transition-all duration-350 flex items-center gap-2 cursor-pointer shadow-sm"
           >
             <PhoneCall className="w-3.5 h-3.5" />
-            <span>Consultation</span>
+            <span>{t("nav.consultation")}</span>
           </button>
         </div>
 
@@ -138,8 +150,8 @@ export default function Navbar() {
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="fixed inset-y-0 right-0 w-4/5 max-w-xs h-full bg-[#040407]/98 border-l border-white/5 z-50 p-6 flex flex-col justify-between shadow-2xl backdrop-blur-xl md:hidden"
+              transition={{ type: "spring", damping: 28, stiffness: 220 }}
+              className="fixed inset-y-0 right-0 w-4/5 max-w-xs h-full bg-[#05060b]/85 border-l border-white/5 z-50 p-6 flex flex-col justify-between shadow-2xl backdrop-blur-3xl md:hidden"
             >
               <div className="space-y-8">
                 <div className="flex items-center justify-between pb-6 border-b border-white/5">
@@ -159,7 +171,7 @@ export default function Navbar() {
                     const IconComponent = link.icon;
                     return (
                       <a
-                        key={link.name}
+                        key={link.id}
                         href={link.href}
                         onClick={() => setIsMenuOpen(false)}
                         className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-300 active:scale-98"
@@ -173,15 +185,26 @@ export default function Navbar() {
               </div>
 
               <div className="space-y-4 pt-6 border-t border-white/5">
+                {/* Mobile Language Switcher button */}
+                <button
+                  onClick={() => {
+                    toggleLanguage();
+                  }}
+                  className="w-full py-3 rounded-lg text-xs font-mono tracking-wider uppercase text-center text-gray-300 bg-white/5 border border-white/10 hover:bg-white/10 flex items-center justify-center gap-2.5 active:scale-95 transition-all cursor-pointer shadow-lg"
+                >
+                  <Globe className="w-4 h-4 text-neon-cyan" />
+                  <span>{language === "en" ? "اردو زبان (Urdu)" : "English Language"}</span>
+                </button>
+
                 <a
                   href="https://dark-trading-bot-41574942116.asia-southeast1.run.app/"
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setIsMenuOpen(false)}
-                  className="w-full py-3 rounded-lg text-xs font-mono tracking-wider uppercase text-center text-white bg-white/5 border border-white/10 hover:bg-white/10 flex items-center justify-center gap-2.5 active:scale-95 transition-all cursor-pointer shadow-lg"
+                  className="w-full py-3 rounded-lg text-xs font-mono tracking-wider uppercase text-center text-white bg-[#7075ff]/10 border border-[#7075ff]/20 hover:bg-[#7075ff]/20 flex items-center justify-center gap-2.5 active:scale-95 transition-all cursor-pointer shadow-lg"
                 >
                   <TrendingUp className="w-4 h-4 text-neon-purple" />
-                  <span>Access Trading Bot</span>
+                  <span>{t("nav.accessTradingBot")}</span>
                 </a>
 
                 <button
@@ -192,12 +215,12 @@ export default function Navbar() {
                   className="w-full py-3 rounded-lg text-xs font-mono tracking-wider uppercase text-black bg-neon-cyan hover:bg-white flex items-center justify-center gap-2.5 active:scale-95 transition-all cursor-pointer shadow-lg"
                 >
                   <PhoneCall className="w-4 h-4" />
-                  <span>WhatsApp Inquiry</span>
+                  <span>{t("nav.whatsappInquiry")}</span>
                 </button>
 
                 <div className="flex items-center gap-2 text-[9px] font-mono text-gray-500 justify-center">
                   <span className="w-1.5 h-1.5 rounded-full bg-neon-green"></span>
-                  <span>SYSTEM ONLINE</span>
+                  <span>{t("nav.systemActive")}</span>
                 </div>
               </div>
             </motion.div>

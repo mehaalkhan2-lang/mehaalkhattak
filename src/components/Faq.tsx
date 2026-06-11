@@ -2,9 +2,11 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Plus, Minus, HelpCircle, ArrowUpRight } from "lucide-react";
 import { faqItems } from "../data";
+import { useLanguage } from "../context/LanguageContext";
 
 export default function Faq() {
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
+  const { language, t } = useLanguage();
 
   const toggleFaq = (index: number) => {
     if (activeIdx === index) {
@@ -21,7 +23,7 @@ export default function Faq() {
   };
 
   return (
-    <section id="faqs" className="py-24 bg-gradient-to-b from-[#040407] via-[#090a10] to-[#040407] relative border-b border-white/5">
+    <section id="faqs" className="py-24 bg-transparent relative border-b border-white/5">
       
       {/* Background ambient lighting */}
       <div className="absolute top-1/4 right-1/4 w-[300px] h-[300px] bg-neon-purple/2 rounded-full blur-[140px] pointer-events-none"></div>
@@ -32,13 +34,15 @@ export default function Faq() {
         <div className="flex flex-col items-center text-center space-y-5 mb-16">
           <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.02] border border-white/10 text-neon-cyan text-[10px] font-mono tracking-[0.16em] uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-neon-cyan"></span>
-            <span>COMMON INQUIRIES</span>
+            <span>{language === "ur" ? "عام سوالات" : "COMMON INQUIRIES"}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-light text-white tracking-wide">
-            Frequently Asked Questions
+            {language === "ur" ? "اکثر پوچھے گئے سوالات" : "Frequently Asked Questions"}
           </h2>
           <p className="text-gray-400 text-xs sm:text-sm max-w-lg font-light leading-relaxed">
-            Important parameters regarding custom voice agents, script-automation platforms, and responsive landing setups.
+            {language === "ur"
+              ? "خودکار وائس ایجنٹس، اسکرپٹ آٹومیشن سسٹمز، اور ویب سائٹس کے متعلق پوچھے گئے اہم سوالات کے جوابات۔"
+              : "Important parameters regarding custom voice agents, script-automation platforms, and responsive landing setups."}
           </p>
         </div>
 
@@ -46,10 +50,12 @@ export default function Faq() {
         <div className="space-y-4">
           {faqItems.map((item, index) => {
             const isOpen = activeIdx === index;
+            const finalQuestion = t(`faq.${index}.question`);
+            const finalAnswer = t(`faq.${index}.answer`);
             return (
               <div
                 key={index}
-                className="rounded-xl border border-white/5 transition-all duration-300 bg-[#0c0d12] overflow-hidden"
+                className="rounded-xl overflow-hidden glass-panel"
               >
                 <button
                   onClick={() => toggleFaq(index)}
@@ -58,7 +64,7 @@ export default function Faq() {
                   <div className="flex items-center gap-3">
                     <HelpCircle className="w-4 h-4 text-neon-cyan/75 flex-shrink-0" />
                     <span className="text-sm sm:text-base font-sans font-medium text-white transition-colors duration-300">
-                      {item.question}
+                      {finalQuestion}
                     </span>
                   </div>
                   <div className={`p-1.5 rounded-lg bg-white/[0.02] text-gray-400 transition-all duration-300 ${isOpen ? "rotate-90 text-neon-cyan bg-neon-cyan/5" : ""}`}>
@@ -75,7 +81,7 @@ export default function Faq() {
                       transition={{ duration: 0.25 }}
                     >
                       <div className="p-6 pt-0 border-t border-white/5 text-xs sm:text-sm text-gray-400 leading-relaxed font-light">
-                        {item.answer}
+                        {finalAnswer}
                       </div>
                     </motion.div>
                   )}
@@ -88,14 +94,18 @@ export default function Faq() {
         {/* Direct Question Prompt */}
         <div className="text-center mt-12 p-6 rounded-2xl glass-panel border-white/5 max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-left">
-            <h4 className="text-sm font-medium tracking-wide text-white">Have a unique specification?</h4>
-            <p className="text-xs text-gray-500 mt-0.5 font-light">Contact us instantly for custom platform solutions.</p>
+            <h4 className="text-sm font-medium tracking-wide text-white">
+              {language === "ur" ? "کوئی اور منفرد سوال ہے؟" : "Have a unique specification?"}
+            </h4>
+            <p className="text-xs text-gray-500 mt-0.5 font-light">
+              {language === "ur" ? "اپنے کاروبار کے مخصوص سلوشنز کے لیے فوری رابطہ کریں۔" : "Contact us instantly for custom platform solutions."}
+            </p>
           </div>
           <button
             onClick={handleWhatsAppRedirect}
             className="px-4 py-2.5 rounded-lg text-xs font-mono tracking-wider uppercase text-black bg-neon-cyan hover:bg-white transition-all duration-300 flex items-center gap-1.5 cursor-pointer shadow-md"
           >
-            <span>Ask Mehaal</span>
+            <span>{language === "ur" ? "میحال سے پوچھیں" : "Ask Mehaal"}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>
