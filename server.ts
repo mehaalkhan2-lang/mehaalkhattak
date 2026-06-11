@@ -655,28 +655,18 @@ CONVERSATION & LEAD GENERATION RULES:
     let response;
     try {
       response = await ai.models.generateContent({
-        model: "gemini-3.5-flash",
+        model: "gemini-2.5-flash",
         contents: contents,
         config: configParams
       });
     } catch (e: any) {
-      console.warn("First fallback retry triggered - gemini-3.5-flash experienced an issue, try gemini-2.5-flash:", e);
+      console.warn("First call failed - retrying gemini-2.5-flash with slight delay:", e);
       await new Promise(resolve => setTimeout(resolve, 300));
-      try {
-        response = await ai.models.generateContent({
-          model: "gemini-2.5-flash",
-          contents: contents,
-          config: configParams
-        });
-      } catch (errFallback: any) {
-        console.warn("Second fallback retry triggered - trying gemini-3.5-flash again after delay:", errFallback);
-        await new Promise(resolve => setTimeout(resolve, 500));
-        response = await ai.models.generateContent({
-          model: "gemini-3.5-flash",
-          contents: contents,
-          config: configParams
-        });
-      }
+      response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: contents,
+        config: configParams
+      });
     }
 
     if (response.text) {

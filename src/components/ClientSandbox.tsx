@@ -40,6 +40,31 @@ const speechTranslationMap: Record<string, string> = {
     "माइक्रोफोन की अनुमति नहीं मिली। कृपया अपने ब्राउज़र के एड्रेस बार में लॉक आइकॉन पर क्लिक करके अनुमति दें, या नीचे लिखकर सवाल टाइप करें。"
 };
 
+function isEchoText(userText: string, agentText: string): boolean {
+  if (!agentText) return false;
+  const uClean = userText.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g,"").trim();
+  const aClean = agentText.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g,"").trim();
+  if (!uClean) return true;
+  
+  if (uClean === aClean) return true;
+
+  const uWords = uClean.split(/\s+/).filter(Boolean);
+  const aWords = aClean.split(/\s+/).filter(Boolean);
+
+  if (uWords.length <= 2) {
+    return aClean.includes(uClean);
+  }
+
+  let matchCount = 0;
+  for (const word of uWords) {
+    if (aWords.includes(word)) {
+      matchCount++;
+    }
+  }
+  const overlapRatio = matchCount / uWords.length;
+  return overlapRatio > 0.6;
+}
+
 export default function ClientSandbox() {
   const { language } = useLanguage();
   const { prices } = useApp();
@@ -67,6 +92,9 @@ export default function ClientSandbox() {
   const isAgentSpeakingRef = useRef(false);
   const agentSpokenTextRef = useRef("");
   const isRecognitionActiveRef = useRef(false);
+  const [isAiThinking, setIsAiThinking] = useState(false);
+  const isAiThinkingRef = useRef(false);
+  const chatFeedRef = useRef<HTMLDivElement>(null);
 
   // Keep refs absolutely in sync with real-time state changes
   useEffect(() => {
@@ -76,6 +104,16 @@ export default function ClientSandbox() {
   useEffect(() => {
     callLanguageRef.current = callLanguage;
   }, [callLanguage]);
+
+  useEffect(() => {
+    isAiThinkingRef.current = isAiThinking;
+  }, [isAiThinking]);
+
+  useEffect(() => {
+    if (chatFeedRef.current) {
+      chatFeedRef.current.scrollTop = chatFeedRef.current.scrollHeight;
+    }
+  }, [dialogue, isAiThinking]);
 
   // Workflow Automation Sandbox state
   const [triggeredWorkflow, setTriggeredWorkflow] = useState<string | null>(null);
@@ -116,28 +154,25 @@ export default function ClientSandbox() {
 
         rec.onspeechstart = () => {
           if (isAgentSpeakingRef.current) {
-            console.log("Interruption sound detected! Cut off agent speaking.");
+            console.log("Interruption sound detected! Cut off agent speaking immediately.");
             if (synthRef.current) {
               synthRef.current.cancel();
             }
-            isAgentSpeakingRef.current = false;
           }
         };
 
         rec.onresult = (event: any) => {
+          if (isAiThinkingRef.current) {
+            console.log("Ignored user input while AI is busy thinking.");
+            return;
+          }
+
           const speechToText = event?.results?.[event.results.length - 1]?.[0]?.transcript;
           if (speechToText) {
-            // Check for self-hearing filter to prevent synthetic playback loops.
-            const textNormalized = speechToText.trim().toLowerCase();
-            const currentAgentNormalized = (agentSpokenTextRef.current || "").trim().toLowerCase();
-            const isSelfHearing = isAgentSpeakingRef.current && (
-              textNormalized === currentAgentNormalized ||
-              currentAgentNormalized.includes(textNormalized) ||
-              textNormalized.includes(currentAgentNormalized)
-            );
-
-            if (isSelfHearing && textNormalized.length > 2) {
+            // Check for self-hearing filter with our smart helper
+            if (isAgentSpeakingRef.current && isEchoText(speechToText, agentSpokenTextRef.current)) {
               console.log("Ignored synthetic echo audio:", speechToText);
+              isAgentSpeakingRef.current = false;
               return;
             }
 
@@ -158,6 +193,7 @@ export default function ClientSandbox() {
 
         rec.onerror = (event: any) => {
           setIsRecording(false);
+          isAgentSpeakingRef.current = false;
           
           if (event.error === "aborted" || event.error === "no-speech" || event.error === "network") {
             // Expected normal events when agent talks, voter is temporarily quiet, or transient network hiccup
@@ -184,12 +220,13 @@ export default function ClientSandbox() {
         rec.onend = () => {
           setIsRecording(false);
           isRecognitionActiveRef.current = false;
-          // Auto restart micro-loop to achieve seamless direct calling system without hitting buttons
+          // Auto restart micro-loop containing very fast retry window
           setTimeout(() => {
             if (
               callStateRef.current === "connected" && 
               !micBlockedRef.current &&
-              !isRecognitionActiveRef.current
+              !isRecognitionActiveRef.current &&
+              !isAiThinkingRef.current
             ) {
               try {
                 if (recognitionRef.current) {
@@ -197,10 +234,10 @@ export default function ClientSandbox() {
                   recognitionRef.current.start();
                 }
               } catch (e) {
-                // Ignore instances where recognition is already running
+                // Ignore cases where recognition is already running
               }
             }
-          }, 350);
+          }, 150);
         };
 
         recognitionRef.current = rec;
@@ -295,6 +332,7 @@ export default function ClientSandbox() {
             callStateRef.current === "connected" && 
             !micBlockedRef.current && 
             !isAgentSpeakingRef.current &&
+            !isAiThinkingRef.current &&
             !isRecognitionActiveRef.current
           ) {
             try {
@@ -303,7 +341,7 @@ export default function ClientSandbox() {
                 recognitionRef.current.start();
               }
             } catch (err) {
-              console.error("Auto transition microphone start error:", err);
+              console.log("Auto transition microphone start ignored: already running or transient state.");
             }
           }
         }, 150);
@@ -339,6 +377,25 @@ export default function ClientSandbox() {
       
       setDialogue([{ sender: "agent", text: intro }]);
       speakText(intro, isUrduHindi);
+
+      // Start recognition immediately so user can interrupt the greeting!
+      setTimeout(() => {
+        if (
+          callStateRef.current === "connected" && 
+          !micBlockedRef.current &&
+          !isRecognitionActiveRef.current &&
+          !isAiThinkingRef.current
+        ) {
+          try {
+            if (recognitionRef.current) {
+              recognitionRef.current.lang = callLanguageRef.current;
+              recognitionRef.current.start();
+            }
+          } catch (e) {
+            console.log("Failed to start speech recognition at call init:", e);
+          }
+        }
+      }, 300);
     }, 1800);
   };
 
@@ -418,7 +475,10 @@ export default function ClientSandbox() {
   };
 
   const processConversationQuery = async (queryText: string) => {
-    if (!queryText.trim() || callState !== "connected") return;
+    if (!queryText.trim() || callState !== "connected" || isAiThinkingRef.current) return;
+
+    setIsAiThinking(true);
+    isAiThinkingRef.current = true;
 
     // Add user question to state
     setDialogue(prev => [...prev, { sender: "user" as const, text: queryText }]);
@@ -432,7 +492,7 @@ export default function ClientSandbox() {
           message: queryText,
           language: callLanguage,
           sessionId,
-          history: dialogue
+          history: [...dialogue, { sender: "user", text: queryText }]
         })
       });
       const data = await response.json();
@@ -501,6 +561,9 @@ export default function ClientSandbox() {
         setDialogue(prev => [...prev, { sender: "agent", text: responseText }]);
         speakText(responseText, isUrduHindi);
       }
+    } finally {
+      setIsAiThinking(false);
+      isAiThinkingRef.current = false;
     }
   };
 
@@ -743,7 +806,7 @@ export default function ClientSandbox() {
                       </div>
 
                       {/* Conversation Feed */}
-                      <div className="flex-1 bg-black/40 border border-white/5 rounded-xl p-4 overflow-y-auto max-h-[170px] space-y-3 font-mono text-xs scrollbar-thin">
+                      <div ref={chatFeedRef} className="flex-1 bg-black/40 border border-white/5 rounded-xl p-4 overflow-y-auto max-h-[170px] space-y-3 font-mono text-xs scrollbar-thin">
                         {dialogue.map((m, idx) => (
                           <div 
                             key={idx} 
@@ -763,6 +826,21 @@ export default function ClientSandbox() {
                             </div>
                           </div>
                         ))}
+
+                        {isAiThinking && (
+                          <div className="flex justify-start">
+                            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10 rounded-tl-none flex flex-col gap-1.5 min-w-[120px]">
+                              <span className="text-[9px] uppercase tracking-wider block text-gray-500 font-bold">
+                                {callLanguage === "ur-PK" ? "🤖 اے آئی سوچ رہا ہے..." : "🤖 AI is thinking..."}
+                              </span>
+                              <div className="flex items-center gap-1.5 py-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-neon-cyan animate-bounce [animation-delay:-0.3s]" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-neon-cyan animate-bounce [animation-delay:-0.15s]" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-neon-cyan animate-bounce" />
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       {/* Dial message form response input with Speech Mic and Send buttons */}
@@ -778,13 +856,15 @@ export default function ClientSandbox() {
                         <input
                           type="text"
                           placeholder={
-                            isRecording
-                              ? (callLanguage === "ur-PK" ? "سن رہا ہوں... بات کیجیے" : "Listening to your voice... Speak now")
-                              : (callLanguage === "ur-PK" ? "اے آئی بول رہا ہے..." : "AI speaking...")
+                            isAiThinking
+                              ? (callLanguage === "ur-PK" ? "اے آئی جواب سوچ رہا ہے..." : "Gemini is processing...")
+                              : isRecording
+                              ? (callLanguage === "ur-PK" ? "مائیک پر بولیں، یا یہاں لکھیں..." : "Speak now, or type here...")
+                              : (callLanguage === "ur-PK" ? "اے آئی بول رہا ہے، یا یہاں لکھیں..." : "AI speaking, or type here...")
                           }
                           value={userInput}
                           onChange={(e) => setUserInput(e.target.value)}
-                          disabled={isRecording}
+                          disabled={isAiThinking}
                           className="flex-grow bg-white/[0.02] border border-white/10 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-neon-cyan placeholder:text-gray-500 disabled:opacity-50"
                         />
 
@@ -809,7 +889,7 @@ export default function ClientSandbox() {
 
                         <button
                           type="submit"
-                          disabled={!userInput.trim() || isRecording}
+                          disabled={!userInput.trim() || isAiThinking}
                           className="w-11 h-11 rounded-xl bg-neon-cyan hover:bg-white disabled:opacity-35 disabled:cursor-not-allowed text-black flex items-center justify-center cursor-pointer transition-all active:scale-95"
                         >
                           <Send className="w-4 h-4" />
