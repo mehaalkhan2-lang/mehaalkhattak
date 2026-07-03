@@ -91,87 +91,10 @@ export const servicesData: ServiceItem[] = [
       "Hardware-accelerated performance logic",
       "Physics canvas integration"
     ]
-  },
-  {
-    id: "ai-chatbot",
-    title: "AI Chatbots / Business Agents",
-    description: "Intelligent messaging agents to qualify leads 24/7.",
-    longDescription: "Deploy intelligent automated chat agents onto your websites & social profiles to capture customer numbers, reply to FAQs, and automatically sync leads into your workspace.",
-    iconName: "MessageSquare",
-    pkrPrice: 25000,
-    badge: "Standard Conversions",
-    benefits: [
-      "Increase website lead conversion rate",
-      "Never miss a potential prospect 24/7",
-      "Qualify and capture phone numbers instantly"
-    ],
-    features: [
-      "Multi-channel support setup",
-      "Dynamic data injection from Sheets",
-      "Lead scoring analytics integrations",
-      "Custom brand voice training"
-    ]
-  },
-  {
-    id: "ai-trading-bot",
-    title: "AI Trading Bots",
-    description: "Algorithmic automated trading systems with risk-management.",
-    longDescription: "Custom programmed risk-managed bots running pre-coded indicators to execute trades based on math, reducing emotional decisions entirely.",
-    iconName: "Cpu",
-    pkrPrice: 0,
-    badge: "Custom Algorithm",
-    benefits: [
-      "Reduce emotional-based trading decisions",
-      "24/7 active market parameters monitoring",
-      "Tight risk-hedging drawdowns automated"
-    ],
-    features: [
-      "Multi-indicator custom script logic",
-      "Hedge strategy setup protection",
-      "Real-time volatility tracking dashboard",
-      "Backtested rules calibration"
-    ]
-  },
-  {
-    id: "ai-automation-course",
-    title: "AI Automation Course",
-    description: "Master AI workflow tools and script configurations.",
-    longDescription: "Learn to build autonomous calling systems, custom API webhooks, and automatic lead pipelines yourself. Fast-track your mastery of Zapier, Make, and local AI agent scripts step by step directly.",
-    iconName: "BookOpen",
-    pkrPrice: 15000,
-    badge: "Limited Seat Cohort",
-    benefits: [
-      "1-on-1 practical walkthrough of automation design",
-      "Get pre-loaded templates for top automation routines",
-      "Lifetime private mastermind group chat access"
-    ],
-    features: [
-      "Make & Zapier end-to-end masterclass",
-      "Connecting local AI LLM chat modules via APIs",
-      "WhatsApp & CRM automation script setups",
-      "Bonus: Active pre-built custom webhook templates"
-    ]
   }
 ];
 
 export const pricingPlans: PricingPlan[] = [
-  {
-    id: "p0",
-    title: "AI Automation Course",
-    price: 15000,
-    period: "Lifetime",
-    description: "Step-by-step custom curriculum to design, wire, and deploy robust autonomous software and workflow systems yourself.",
-    features: [
-      "9 step-by-step clear video training modules",
-      "Pre-configured setup templates for 12 core channels",
-      "Live webhook-sync and API chaining instructions",
-      "Private Telegram priority mastermind group",
-      "Direct peer system support & code blueprints",
-      "Authorized Certificate of Completion"
-    ],
-    ctaText: "Enroll in Masterclass",
-    whatsappMessage: "Hi Mehaal! I want to enroll in the AI Automation Course (15,000 PKR). Let me know batch details."
-  },
   {
     id: "p1",
     title: "Website Building",
@@ -208,23 +131,6 @@ export const pricingPlans: PricingPlan[] = [
     whatsappMessage: "Hi Mehaal! I want to integrate the AI Automation plan (30,000 PKR) into our company pipeline."
   },
   {
-    id: "p5",
-    title: "AI Chatbots / Business Agents",
-    price: 25000,
-    period: "One-Time Setup",
-    description: "Intelligent customer capture agents built for maximum conversion on website & social nodes.",
-    features: [
-      "24/7 prompt website response coverage",
-      "Direct GSheets client entry integration",
-      "Bilingual chat agent prompt calibration",
-      "Lead validation and phone scraping",
-      "Dynamic FAQ script custom setup",
-      "Full analytics lead tracking board"
-    ],
-    ctaText: "Deploy Business Chatbots",
-    whatsappMessage: "Hi Mehaal! I am looking to deploy the AI Chatbots & Business Agent setup (25,000 PKR)."
-  },
-  {
     id: "p3",
     title: "3D Website Design",
     price: 30000,
@@ -245,7 +151,7 @@ export const pricingPlans: PricingPlan[] = [
     id: "p4",
     title: "AI Call Agent",
     price: 50000,
-    period: "One-Time",
+    period: "Monthly Calibration",
     description: "Autonomous high-performance conversational calling agent capable of active customer calls and operations.",
     features: [
       "Advanced natural language processing voice model",
@@ -257,23 +163,6 @@ export const pricingPlans: PricingPlan[] = [
     ],
     ctaText: "Deploy Call Agent",
     whatsappMessage: "Hi Mehaal! I'm interested in deploying the full-featured AI Call Agent (50,000 PKR) system."
-  },
-  {
-    id: "p6",
-    title: "AI Trading Bots",
-    price: 0,
-    period: "Custom Setup",
-    description: "Premium automated algorithmic trading agents modeled under maximum risk control controls.",
-    features: [
-      "Pre-coded mathematical strategy rules",
-      "Automated portfolio hedging scripts",
-      "Backtested indicators with 1.5% drawdown buffers",
-      "24/7 direct MT4/MT5 bracket integration",
-      "Zero emotional-based trading decisions",
-      "Lifetime algorithm updates & maintenance"
-    ],
-    ctaText: "Consult Custom Trading Bot",
-    whatsappMessage: "Hi Mehaal! I want to consult for a custom AI Trading Bot setup."
   }
 ];
 
